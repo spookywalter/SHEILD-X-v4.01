@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1410">
+  <title>SHIELD-X | Counter-UAS Concept</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="SHIELD-X home"><span class="brand-mark">SX</span><span><b>SHIELD-X</b><small>PORTABLE COUNTER-UAS CONCEPT</small></span></a>
+  <div class="top-status"><div class="sound-controls"><button class="sound-button" id="enable-sounds" type="button">Enable notification sounds</button><button class="sound-button" id="mute-sounds" type="button" disabled>Mute</button><label class="volume-control">Volume <input id="alert-volume" type="range" min="0" max="100" value="70" aria-label="Notification volume"></label></div><i></i> SIMULATION ONLINE <span id="clock"></span></div>
+</header>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-btn active" data-view="overview">◫ <span>Overview</span></button>
+    <button class="nav-btn" data-view="tracks">◎ <span>Track management</span></button>
+    <button class="nav-btn" data-view="events">≡ <span>Event log</span></button>
+    <button class="nav-btn" data-view="system">⚙ <span>System status</span></button>
+    <div class="side-note"><b>DEMO ENVIRONMENT</b><p>All contacts and sensor readings are fictional simulation data.</p></div>
+  </aside>
+  <main>
+    <section class="view active" id="view-overview">
+      <div class="page-heading"><div><p class="eyebrow">COMMAND DASHBOARD / 01</p><h1>Airspace overview</h1><p class="subheading">Simulated situational awareness and track review.</p></div><button class="button primary" id="run-scan">↻ Run simulated scan</button></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>ACTIVE TRACKS</span><strong id="metric-tracks">03</strong><small>Current simulated contacts</small></article>
+        <article class="metric-card"><span>UNREVIEWED</span><strong id="metric-unreviewed">02</strong><small>Awaiting operator review</small></article>
+        <article class="metric-card"><span>HIGHEST ASSESSMENT</span><strong id="metric-risk" class="amber">LOW</strong><small>Rule-based demo classification</small></article>
+        <article class="metric-card"><span>SENSOR INPUTS</span><strong>03</strong><small>RF · acoustic · visual (simulated)</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel radar-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SENSOR FUSION DISPLAY</p><h2>Local airspace plot</h2></div><span class="live-tag"><i></i> SIMULATED</span></div>
+          <div class="radar-layout">
+            <div class="radar" id="radar"><div class="radar-sweep"></div><span class="cardinal north">N</span><span class="cardinal east">E</span><span class="cardinal south">S</span><span class="cardinal west">W</span><div class="radar-center"></div></div>
+            <div class="radar-legend"><b>DISPLAY KEY</b><span><i class="dot blue"></i> Friendly / known</span><span><i class="dot amber"></i> Unknown</span><span><i class="dot red"></i> Elevated review</span><span><i class="path-key"></i> Short plane trail</span><span><i class="dot blue"></i> Passing aircraft · faster</span><hr><small>Drones and objects show blinking dots only. A plane has a short trail showing recent simulated movement. No real aircraft or location data.</small></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">OPERATOR QUEUE</p><h2>Recent contacts</h2></div><button class="text-button" data-go="tracks">View all →</button></div>
+          <div id="recent-tracks" class="contact-list"></div>
+        </article>
+      </div>
+      <article class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent activity</h2></div><button class="text-button" data-go="events">Full log →</button></div><div id="recent-events" class="event-list"></div></article>
+    </section>
+
+    <section class="view" id="view-tracks">
+      <div class="page-heading"><div><p class="eyebrow">WORKSPACE / 02</p><h1>Track management</h1><p class="subheading">Review and classify fictional contacts from the demonstration feed.</p></div><button class="button primary" id="add-track">＋ Add simulated contact</button></div>
+      <article class="panel">
+        <div class="toolbar"><input id="track-search" type="search" placeholder="Search track ID or classification…"><select id="risk-filter"><option value="all">All assessments</option><option>UNKNOWN</option><option>FRIENDLY</option><option>ELEVATED</option></select><button class="button subtle" id="export-tracks">Export CSV</button></div>
+        <div class="table-wrap"><table><thead><tr><th>TRACK ID</th><th>CLASSIFICATION</th><th>ASSESSMENT</th><th>EST. RANGE</th><th>REVIEW</th><th></th></tr></thead><tbody id="track-table"></tbody></table></div>
+      </article>
+      <p class="footnote">Assessment labels are illustrative and do not represent a validated threat-detection model.</p>
+    </section>
+
+    <section class="view" id="view-events">
+      <div class="page-heading"><div><p class="eyebrow">WORKSPACE / 03</p><h1>Event log</h1><p class="subheading">A local audit trail of actions performed in this demo.</p></div><button class="button subtle" id="clear-events">Clear log</button></div>
+      <article class="panel"><div id="all-events" class="event-list spacious"></div></article>
+      <article class="panel notification-panel"><div class="panel-heading"><div><p class="eyebrow">OPERATOR ALERTS</p><h2>Notification history</h2></div><button class="button subtle" id="clear-notifications">Clear notifications</button></div><div id="notification-history" class="event-list spacious"></div></article>
+    </section>
+
+    <section class="view" id="view-system">
+      <div class="page-heading"><div><p class="eyebrow">WORKSPACE / 04</p><h1>System status</h1><p class="subheading">Prototype configuration and capability boundaries.</p></div><span class="badge green">LOCAL DEMO</span></div>
+      <div class="system-grid">
+        <article class="panel status-panel"><div class="panel-heading"><h2>Software modules</h2><span class="badge green">RUNNING</span></div><div class="status-row"><span>Dashboard interface</span><b>ONLINE</b></div><div class="status-row"><span>Simulated track engine</span><b>ONLINE</b></div><div class="status-row"><span>Event logging</span><b>ONLINE</b></div><div class="status-row"><span>CSV report export</span><b>READY</b></div></article>
+        <article class="panel status-panel"><div class="panel-heading"><h2>External integrations</h2><span class="badge amber">NOT CONNECTED</span></div><div class="status-row"><span>Physical RF receiver</span><b>OFFLINE</b></div><div class="status-row"><span>Camera / acoustic sensors</span><b>OFFLINE</b></div><div class="status-row"><span>Geospatial data source</span><b>OFFLINE</b></div><div class="status-row"><span>Countermeasure hardware</span><b>NOT PRESENT</b></div></article>
+      </div>
+      <article class="panel boundary-panel"><h2>Safety and scope</h2><p>SHIELD-X v1.0 is a software-only concept demonstrator. It generates fictional contacts locally and does not connect to radio hardware, aircraft, drones, networks, or external sensors.</p><ul><li>No RF transmission, jamming, spoofing, hacking, or device takeover.</li><li>No real-world target detection or geolocation.</li><li>No autonomous engagement or countermeasure activation.</li><li>Any future operational integration would require lawful authorization, validated equipment, safety review, and human oversight.</li></ul></article>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="track-dialog"><form method="dialog" class="dialog-card"><div class="panel-heading"><div><p class="eyebrow">CONTACT REVIEW</p><h2 id="dialog-title">Track details</h2></div><button class="icon-button" aria-label="Close">✕</button></div><div id="dialog-content"></div><div class="dialog-actions"><button class="button danger" id="terminate-track" type="button" style="display:none">Terminate in simulation</button><button class="button subtle" value="cancel">Close</button><button class="button primary" id="mark-reviewed" value="default">Mark reviewed</button></div></form></dialog>
+<dialog id="protocol-dialog"><form method="dialog" class="dialog-card protocol-card"><div class="panel-heading"><div><p class="eyebrow">SIMULATION / THREAT RESPONSE</p><h2 id="protocol-title">Hostile target detected</h2></div><span class="protocol-countdown" id="protocol-countdown">10</span></div><div class="protocol-body"><p id="protocol-message">Initialize fictional signal-interference procedure?</p><p class="protocol-warning">This demo has no radio hardware or real jamming capability.</p></div><div class="dialog-actions"><button class="button subtle" id="protocol-cancel" value="cancel">Stand Down</button><button class="button danger" id="protocol-approve" value="default">Start Simulation</button></div></form></dialog>
+<script src="app.js"></script>
+</body>
+</html>
