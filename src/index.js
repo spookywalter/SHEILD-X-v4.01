@@ -21,6 +21,8 @@ let audioMuted=false;
 let alertVolume=0.70;
 let audioContext=null;
 let notifications=[];
+let compassEnabled=false;
+let compassListener=null;
 
 function now(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});}
 function log(message){events.unshift({time:now(),message});renderEvents();}
@@ -33,6 +35,53 @@ function notify(message,type="normal",persistent=false){
   }
   clearTimeout(toastTimer);
   if(!persistent)toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+}
+function renderCompassHeading(heading){
+  const normalized=((heading%360)+360)%360;
+  const cardinal=["N","NE","E","SE","S","SW","W","NW"][Math.round(normalized/45)%8];
+  $("compass-heading").textContent=String(Math.round(normalized)).padStart(3,"0")+"° "+cardinal;
+  $("compass-arrow").style.transform="rotate("+normalized+"deg)";
+  $("compass-reading").setAttribute("aria-label","Device heading "+Math.round(normalized)+" degrees "+cardinal);
+}
+function handleCompassEvent(event){
+  let heading;
+  if(Number.isFinite(event.webkitCompassHeading))heading=event.webkitCompassHeading;
+  else if(Number.isFinite(event.alpha)&&(event.absolute===true||event.type==="deviceorientationabsolute")){
+    const screenAngle=screen.orientation?.angle??window.orientation??0;
+    heading=360-event.alpha+screenAngle;
+  }
+  if(!Number.isFinite(heading))return;
+  compassEnabled=true;
+  renderCompassHeading(heading);
+  $("enable-compass").textContent="Device compass active";
+  $("enable-compass").classList.add("compass-active");
+  $("enable-compass").disabled=true;
+}
+async function enableDeviceCompass(){
+  if(!window.isSecureContext){notify("Device compass needs a secure page (HTTPS) and a supported device.","unknown");return;}
+  if(!("DeviceOrientationEvent" in window)){
+    notify("This browser or device does not provide a compass sensor.","unknown");return;
+  }
+  try{
+    if(typeof DeviceOrientationEvent.requestPermission==="function"){
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=="granted"){notify("Compass permission was not granted.","unknown");return;}
+    }
+    if(compassListener)return;
+    compassListener=handleCompassEvent;
+    window.addEventListener("deviceorientation",compassListener,true);
+    window.addEventListener("deviceorientationabsolute",compassListener,true);
+    $("enable-compass").textContent="Waiting for compass…";
+    notify("Waiting for the device compass sensor.","normal");
+    setTimeout(()=>{
+      if(!compassEnabled){
+        $("enable-compass").textContent="Compass unavailable";
+        notify("No absolute compass heading is available. The radar contacts remain simulated.","unknown");
+      }
+    },5000);
+  }catch(error){
+    notify("Compass access was blocked by the browser or device.","unknown");
+  }
 }
 function badgeClass(value){return value==="FRIENDLY"?"blue":value==="ELEVATED"?"red":"amber";}
 function renderRadar(){
@@ -118,6 +167,7 @@ function navigate(view){
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
 $("run-scan").addEventListener("click",scan);$("add-track").addEventListener("click",addTrack);
+$("enable-compass").addEventListener("click",enableDeviceCompass);
 $("track-search").addEventListener("input",renderTable);$("risk-filter").addEventListener("change",renderTable);
 $("export-tracks").addEventListener("click",exportCsv);
 $("clear-events").addEventListener("click",()=>{events=[];renderEvents();notify("Event log cleared.");});
